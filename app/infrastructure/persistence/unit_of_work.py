@@ -8,6 +8,9 @@ from app.application.interfaces.unit_of_work import UnitOfWork
 from app.infrastructure.persistence.repositories.sqlalchemy_customer_repository import (
     SqlAlchemyCustomerRepository,
 )
+from app.infrastructure.persistence.repositories.sqlalchemy_outbox_repository import (
+    SqlAlchemyOutboxRepository,
+)
 from app.infrastructure.persistence.repositories.sqlalchemy_recipient_repository import (
     SqlAlchemyRecipientRepository,
 )
@@ -32,6 +35,7 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.transfers = SqlAlchemyTransferRepository(self.session)
         self.customers = SqlAlchemyCustomerRepository(self.session)
         self.recipients = SqlAlchemyRecipientRepository(self.session)
+        self.outbox = SqlAlchemyOutboxRepository(self.session)
         return self
 
     def __exit__(

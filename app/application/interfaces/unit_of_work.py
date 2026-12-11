@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+from app.domain.outbox.outbox_repository import OutboxRepository
 from app.domain.repositories.customer_repository import CustomerRepository
 from app.domain.repositories.recipient_repository import RecipientRepository
 from app.domain.repositories.transfer_repository import TransferRepository
@@ -15,6 +16,7 @@ class UnitOfWork(ABC):
     transfers: TransferRepository
     customers: CustomerRepository
     recipients: RecipientRepository
+    outbox: OutboxRepository
 
 
     @abstractmethod

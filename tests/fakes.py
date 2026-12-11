@@ -7,6 +7,8 @@ from app.domain.entities.customer import Customer
 from app.domain.entities.recipient import Recipient
 from app.domain.enums.transfer_status import TransferStatus
 from app.domain.errors import DuplicateIdempotencyKeyError
+from app.domain.outbox.outbox_event import OutboxEvent
+from app.domain.outbox.outbox_repository import OutboxRepository
 from app.domain.repositories.customer_repository import CustomerRepository
 from app.domain.repositories.recipient_repository import RecipientRepository
 from app.domain.repositories.transfer_repository import TransferRepository
@@ -28,6 +30,7 @@ class Store:
         self.next_id = 1
         self.commits = 0
         self.healthy = True
+        self.outbox_events: list = []
 
 
 class FakeTransferRepo(TransferRepository):
@@ -101,12 +104,32 @@ class FakeRecipientRepo(RecipientRepository):
     def list_all(self): return list(self.s.recipients.values())
 
 
+class FakeOutboxRepo(OutboxRepository):
+    def __init__(self, store): self.store = store
+
+    def add(self, event: OutboxEvent) -> None:
+        event.id = len(self.store.outbox_events) + 1
+        self.store.outbox_events.append(deepcopy(event))
+
+    def fetch_eligible(self, batch_size=10):
+        from app.domain.outbox.outbox_event import OutboxStatus
+        return [
+            deepcopy(e) for e in self.store.outbox_events
+            if e.status in (OutboxStatus.PENDING, OutboxStatus.FAILED)
+        ][:batch_size]
+
+    def mark_processing(self, event, now): pass
+    def mark_processed(self, event, now): pass
+    def mark_failed(self, event, error_detail, next_retry_at, now): pass
+
+
 class FakeUnitOfWork(UnitOfWork):
     def __init__(self, store: Store):
         self.store = store
         self.transfers = FakeTransferRepo(store)
         self.customers = FakeCustomerRepo(store)
         self.recipients = FakeRecipientRepo(store)
+        self.outbox = FakeOutboxRepo(store)
 
     def __enter__(self): return self
     def __exit__(self, *a): return None

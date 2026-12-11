@@ -5,6 +5,7 @@ from app.application.errors import ConflictError, InvalidTransferError
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.domain.entities.transfer import Transfer
 from app.domain.errors import DomainError, DuplicateIdempotencyKeyError
+from app.domain.outbox.outbox_event import OutboxEvent
 from app.domain.policies.fee_policy import FeePolicy
 from app.domain.value_objects.idempotency_key import Idenpotency_Key
 from app.domain.value_objects.money import Money
@@ -96,5 +97,9 @@ def _create(
             request_hash=req_hash if key else None,
         )
         uow.transfers.add(transfer)
+        # Outbox event persisted in the same transaction — atomicity guaranteed.
+        uow.outbox.add(
+            OutboxEvent.transfer_created(transfer.id, customer_id, transfer.status.value)
+        )
         uow.commit()
         return transfer, False
