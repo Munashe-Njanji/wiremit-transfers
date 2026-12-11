@@ -27,7 +27,7 @@ Take-home practical for **Graduate Trainee (Engineering)**: a small USD transfer
 cp .env.example .env          # optional: defaults work without it
 docker compose up --build
 ```
-- Web UI: http://localhost:8000/ &nbsp;|&nbsp; Swagger: http://localhost:8000/docs &nbsp;|&nbsp; Health: http://localhost:8000/health
+- Dashboard: http://localhost:8000/ &nbsp;|&nbsp; Overview: http://localhost:8000/home &nbsp;|&nbsp; Swagger: http://localhost:8000/docs &nbsp;|&nbsp; ReDoc: http://localhost:8000/redoc &nbsp;|&nbsp; Health: http://localhost:8000/health
 
 The database starts first, loads `database/schema.sql` and `database/sample_data.sql` on first run, then the API starts. Reset data: `docker compose down -v`.
 
@@ -72,7 +72,7 @@ curl -X POST localhost:8000/transfers -H 'content-type: application/json' \
 ```
 
 ## Demo script (Task 5)
-1. `docker compose up --build`, open `/docs`.
+1. `docker compose up --build`, open `/docs` and use **Back to Dashboard** to return to `/`.
 2. Create a transfer (UI: *New transfer*, or the curl above) and show fee 2.00 for 66.67.
 3. Try an invalid one (amount 5, or recipient 3 for customer 1) and show the 400 message.
 4. Cancel it; cancel again to show 409.

@@ -42,12 +42,21 @@ def parse_status(value: str | None) -> TransferStatus | None:
 
 
 @router.get("/", response_class=HTMLResponse)
+def root_dashboard(request: Request, service: Service):
+    return _dashboard_response(request, service)
+
+
+@router.get("/home", response_class=HTMLResponse)
 def home(request: Request):
     return render(request, "pages/home.html", active="home")
 
 
 @router.get("/dashboard", response_class=HTMLResponse)
 def dashboard(request: Request, service: Service):
+    return _dashboard_response(request, service)
+
+
+def _dashboard_response(request: Request, service: TransferService):
     return render(
         request, "pages/dashboard.html", active="dashboard", **service.dashboard()
     )

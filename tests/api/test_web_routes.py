@@ -1,11 +1,16 @@
-def test_home_uses_base_template(client):
+def test_root_is_dashboard(client):
     r = client.get("/")
     assert (
         r.status_code == 200
         and "Wiremit" in r.text
         and 'class="nav"' in r.text
-        and "Create a transfer" in r.text
+        and "Recent transfers" in r.text
     )
+
+
+def test_home_landing_page_remains_available(client):
+    r = client.get("/home")
+    assert r.status_code == 200 and "Create a transfer" in r.text
 
 
 def test_dashboard_shows_real_counts(client):
@@ -14,6 +19,18 @@ def test_dashboard_shows_real_counts(client):
     )
     r = client.get("/dashboard")
     assert r.status_code == 200 and "Recent transfers" in r.text and "103.00" in r.text
+
+
+def test_branded_swagger_and_redoc_routes(client):
+    docs = client.get("/docs")
+    assert docs.status_code == 200
+    assert "WIREMIT" in docs.text and "Developer Portal" in docs.text
+    assert "Back to Dashboard" in docs.text and 'href="/"' in docs.text
+    assert "SwaggerUIBundle" in docs.text and "/openapi.json" in docs.text
+
+    redoc = client.get("/redoc")
+    assert redoc.status_code == 200 and "/openapi.json" in redoc.text
+    assert "Wiremit | API Reference" in redoc.text
 
 
 def test_transfer_list_filter_and_empty_state(client):
