@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -12,6 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.errors import register_exception_handlers
 from app.api.routes import customers, health, transfers
+from app.api.security import SecurityHeadersMiddleware
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.transfer_service import TransferService
 from app.config import get_settings
@@ -204,6 +206,19 @@ def create_app(uow_factory: Callable[[], UnitOfWork] | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     register_exception_handlers(app)
+
+    settings = get_settings()
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH"],
+        allow_headers=["Content-Type", "Idempotency-Key", "X-Request-ID"],
+    )
+    app.add_middleware(
+        SecurityHeadersMiddleware,
+        is_production=settings.is_production,
+    )
 
     # REST API: paths exactly as in the brief, plus the same routes under /api.
     for router in (health.router, transfers.router, customers.router):
