@@ -1,8 +1,7 @@
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.dependencies import get_service
@@ -14,14 +13,13 @@ router = APIRouter(tags=["health"])
 
 @router.get("/health")
 def health(
+    response: Response,
     service: Annotated[TransferService, Depends(get_service)],
-) -> dict[str, str] | JSONResponse:
+) -> dict[str, str]:
     try:
         service.ping()
     except SQLAlchemyError:
         logger.exception("Database health check failed")
-        return JSONResponse(
-            status_code=503,
-            content={"status": "error", "detail": "Database unreachable."},
-        )
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"status": "error", "detail": "Database unreachable."}
     return {"status": "ok"}

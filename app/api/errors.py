@@ -57,14 +57,26 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(SQLAlchemyError)
     async def db_error(request: Request, exc: SQLAlchemyError):
-        log.exception("Database error")
+        log.error(
+            "Database error: %s %s - %s",
+            request.method,
+            request.url.path,
+            exc.__class__.__name__,
+        )
+        log.debug("Database error detail", exc_info=exc)
         if wants_html(request):
             return _render_error(request, 503, "Service unavailable", "The database is temporarily unavailable.")
         return JSONResponse(status_code=503, content={"detail": "Database error. Please try again later."})
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, exc: Exception):
-        log.exception("Unhandled error")  # details go to logs, never to the client
+        log.error(
+            "Unhandled error: %s %s - %s",
+            request.method,
+            request.url.path,
+            exc.__class__.__name__,
+        )
+        log.debug("Unhandled error detail", exc_info=exc)
         if wants_html(request):
             return _render_error(request, 500, "Something went wrong", "An unexpected error occurred.")
         return JSONResponse(status_code=500, content={"detail": "Internal server error."})

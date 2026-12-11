@@ -1,3 +1,4 @@
+from types import TracebackType
 from typing import Self
 
 from sqlalchemy import text
@@ -18,20 +19,34 @@ from app.infrastructure.persistence.repositories.sqlalchemy_transfer_repository 
 class SqlAlchemyUnitOfWork(UnitOfWork):
     def __init__(self, session_factory: sessionmaker[Session]) -> None:
         self._session_factory = session_factory
-        self.session: Session | None = None
+        self._session: Session | None = None
+
+    @property
+    def session(self) -> Session:
+        if self._session is None:
+            raise RuntimeError("UnitOfWork must be used inside a 'with' context manager.")
+        return self._session
 
     def __enter__(self) -> Self:
-        self.session = self._session_factory()
+        self._session = self._session_factory()
         self.transfers = SqlAlchemyTransferRepository(self.session)
         self.customers = SqlAlchemyCustomerRepository(self.session)
         self.recipients = SqlAlchemyRecipientRepository(self.session)
         return self
 
-    def __exit__(self, exc_type, exc, tb) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
+        if self._session is None:
+            return
         try:
-            self.session.rollback()  # no-op after commit(); undoes everything otherwise
+            self._session.rollback()  # no-op after commit(); undoes everything otherwise
         finally:
-            self.session.close()
+            self._session.close()
+            self._session = None
 
     def commit(self) -> None:
         self.session.commit()
