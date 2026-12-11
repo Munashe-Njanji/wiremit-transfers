@@ -18,7 +18,7 @@ def health(
 ) -> dict[str, str]:
     try:
         service.ping()
-    except SQLAlchemyError:
+    except (SQLAlchemyError, ConnectionError, OSError):
         logger.exception("Database health check failed")
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         return {"status": "error", "detail": "Database unreachable."}
