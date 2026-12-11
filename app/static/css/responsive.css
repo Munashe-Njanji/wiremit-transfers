@@ -1,14 +1,18 @@
 @media (max-width: 900px) {
-  .hero, .two-col { grid-template-columns: 1fr; }
-  .grid-3 { grid-template-columns: 1fr; }
+  .hero-body, .two-col { grid-template-columns: 1fr; }
+  .features, .grid-3 { grid-template-columns: 1fr; }
+  .hero-full { min-height: auto; padding: 40px 20px 48px; }
 }
 @media (max-width: 720px) {
-  .nav { border-radius: var(--radius-md); }
-  .nav-toggle { display: inline-flex; margin-left: auto; background: var(--color-soft-green); border: 0; border-radius: 999px; padding: 8px 16px; font: inherit; font-weight: 700; color: var(--color-primary-ink); cursor: pointer; }
+  .nav { border-radius: var(--radius-md); padding: 6px 8px; }
+  .nav-toggle { display: inline-flex; background: var(--color-soft-green); border: 0; border-radius: 999px; padding: 7px 14px; font: inherit; font-weight: 700; color: var(--color-primary-ink); cursor: pointer; font-size: .9rem; }
   .nav-links { display: none; flex-direction: column; align-items: stretch; width: 100%; padding: 8px 0; }
   .nav-links.open { display: flex; }
   .nav-links a { display: block; text-align: center; }
   .page-head .btn { width: 100%; }
   .footer-inner { flex-direction: column; }
+  .nav-inner { flex-wrap: wrap; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, .fade-up, .fade-in, .stat { animation: none !important; transition: none !important; }
+}

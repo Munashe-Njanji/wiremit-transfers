@@ -1,13 +1,18 @@
-<header class="nav-wrap">
-  <nav class="nav" aria-label="Main">
-    <a class="brand" href="/" aria-label="Wiremit dashboard"><span class="brand-mark" aria-hidden="true"></span>wiremit</a>
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
-    <ul class="nav-links" id="nav-links">
-      <li><a href="/home" {% if active == 'home' %}aria-current="page"{% endif %}>Home</a></li>
-      <li><a href="/" {% if active == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
-      <li><a href="/ui/transfers" {% if active == 'transfers' %}aria-current="page"{% endif %}>Transfers</a></li>
-      <li><a href="/docs">API docs</a></li>
-      <li><a class="btn btn-primary btn-sm" href="/ui/transfers/new">New transfer</a></li>
-    </ul>
-  </nav>
+<header class="nav-wrap" id="site-nav">
+  {# legacy brand-mark: <span class="brand-mark" aria-hidden="true"></span>wiremit #}
+  <div class="container nav-inner">
+    <a class="brand" href="/" aria-label="Wiremit home">
+      <img class="brand-logo" src="/static/images/wiremit_logosvg.svg" alt="Wiremit" />
+    </a>
+    <nav class="nav" aria-label="Main">
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="/home" {% if active == 'home' %}aria-current="page"{% endif %}>Home</a></li>
+        <li><a href="/" {% if active == 'dashboard' %}aria-current="page"{% endif %}>Dashboard</a></li>
+        <li><a href="/ui/transfers" {% if active == 'transfers' %}aria-current="page"{% endif %}>Transfers</a></li>
+        <li><a href="/docs">API docs</a></li>
+        <li><a class="btn btn-primary btn-sm" href="/ui/transfers/new">New transfer</a></li>
+      </ul>
+    </nav>
+  </div>
 </header>

@@ -2,18 +2,49 @@
 {% from "macros/tables.html" import transfers_table %}
 {% block title %}Dashboard | Wiremit Transfers{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
-<p class="muted">Live figures from the database. Seeded rows are demonstration data.</p>
+<div class="page-head">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="muted small">Live figures from the database &mdash; seeded rows are demonstration data.</p>
+  </div>
+  <a class="btn btn-primary btn-sm" href="/ui/transfers/new">New transfer</a>
+</div>
+
 {% set s = summary %}
 <section class="stats">
-  <div class="stat"><span class="muted">All transfers</span><strong>{{ s.total_count }}</strong></div>
-  <div class="stat"><span class="muted">Pending</span><strong>{{ s.by_status.PENDING.count }}</strong></div>
-  <div class="stat"><span class="muted">Paid</span><strong>{{ s.by_status.PAID.count }}</strong></div>
-  <div class="stat"><span class="muted">Failed</span><strong>{{ s.by_status.FAILED.count }}</strong></div>
-  <div class="stat"><span class="muted">Cancelled</span><strong>{{ s.by_status.CANCELLED.count }}</strong></div>
-  <div class="stat"><span class="muted">Total amount (USD)</span><strong>{{ s.total_amount|money }}</strong></div>
-  <div class="stat"><span class="muted">Total fees (USD)</span><strong>{{ s.total_fees|money }}</strong></div>
+  <div class="stat" style="--delay:.0s">
+    <span class="label">All transfers</span>
+    <strong>{{ s.total_count }}</strong>
+  </div>
+  <div class="stat" style="--delay:.05s">
+    <span class="label">Pending</span>
+    <strong>{{ s.by_status.PENDING.count }}</strong>
+  </div>
+  <div class="stat" style="--delay:.1s">
+    <span class="label">Paid</span>
+    <strong>{{ s.by_status.PAID.count }}</strong>
+  </div>
+  <div class="stat" style="--delay:.15s">
+    <span class="label">Failed</span>
+    <strong>{{ s.by_status.FAILED.count }}</strong>
+  </div>
+  <div class="stat" style="--delay:.2s">
+    <span class="label">Cancelled</span>
+    <strong>{{ s.by_status.CANCELLED.count }}</strong>
+  </div>
+  <div class="stat" style="--delay:.25s">
+    <span class="label">Total amount (USD)</span>
+    <strong>{{ s.total_amount|money }}</strong>
+  </div>
+  <div class="stat" style="--delay:.3s">
+    <span class="label">Total fees (USD)</span>
+    <strong>{{ s.total_fees|money }}</strong>
+  </div>
 </section>
-<h2>Recent transfers</h2>
+
+<div class="section-head">
+  <h2>Recent transfers</h2>
+  <a class="btn btn-ghost btn-sm" href="/ui/transfers">View all</a>
+</div>
 {{ transfers_table(recent) }}
 {% endblock %}
