@@ -9,7 +9,6 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Run once, on first start of an empty volume, in filename order.
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./database/sample_data.sql:/docker-entrypoint-initdb.d/02-sample-data.sql:ro
     healthcheck:
@@ -23,6 +22,13 @@ services:
     environment:
       APP_ENV: ${APP_ENV:-development}
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wiremit}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-wiremit_transfers}
+      OTEL_ENABLED: "true"
+      OTEL_SERVICE_NAME: wiremit-transfers
+      # Point at Grafana Cloud when deploying via compose.
+      # Set OTEL_EXPORTER_OTLP_ENDPOINT and OTEL_EXPORTER_OTLP_HEADERS
+      # in a .env file or the deployment environment.
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
     ports:
       - "8000:8000"
     depends_on:

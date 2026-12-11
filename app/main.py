@@ -15,13 +15,13 @@ from app.api.routes import customers, health, transfers
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.transfer_service import TransferService
 from app.config import get_settings
+from app.observability.logging import configure_logging
+from app.observability.setup import setup_telemetry
 from app.web.routes import router as web_router
 
 BASE_DIR = Path(__file__).resolve().parent
 logger = logging.getLogger("wiremit")
-logging.basicConfig(
-    level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
-)
+configure_logging()
 
 
 def _default_uow_factory() -> Callable[[], UnitOfWork]:
@@ -49,6 +49,9 @@ def create_app(uow_factory: Callable[[], UnitOfWork] | None = None) -> FastAPI:
         redoc_url=None,
         openapi_url="/openapi.json",
     )
+    # Telemetry first — must be set up before routes/middleware so the
+    # FastAPI instrumentor can wrap the application correctly.
+    setup_telemetry(app)
     app.state.service = TransferService(uow_factory or _default_uow_factory())
 
     @app.get("/docs", include_in_schema=False, response_class=HTMLResponse)
