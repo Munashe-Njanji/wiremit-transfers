@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: wiremit_test
+          POSTGRES_USER: wiremit
+          POSTGRES_PASSWORD: wiremit_test_password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U wiremit -d wiremit_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: wiremit_test_password
+      TEST_DATABASE_URL: postgresql+psycopg://wiremit:wiremit_test_password@localhost:5432/wiremit_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Unit tests
+        run: pytest tests/unit
+      - name: Application tests
+        run: pytest tests/application
+      - name: API and web tests
+        run: pytest tests/api
+      - name: PostgreSQL integration tests
+        run: pytest tests/integration
+      - name: Schema, sample data and queries load cleanly with psql
+        run: |
+          psql -h localhost -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE; CREATE SCHEMA public;'
+          psql -h localhost -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql -h localhost -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 -f database/sample_data.sql
+          psql -h localhost -U wiremit -d wiremit_test -v ON_ERROR_STOP=1 -f database/queries.sql
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the stack
+        run: docker compose up -d --build
+      - name: Wait for /health
+        run: |
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8000/health && exit 0
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Smoke test create transfer
+        run: |
+          curl -fsS -X POST http://localhost:8000/transfers -H 'content-type: application/json' \
+            -d '{"customerId":1,"recipientId":1,"amount":"100.00"}'
+      - run: docker compose down -v
