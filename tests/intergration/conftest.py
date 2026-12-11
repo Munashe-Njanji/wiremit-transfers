@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 
 import psycopg
-from psycopg import sql
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -17,9 +16,8 @@ def _psycopg_dsn(url: str) -> str:
     return url.replace("postgresql+psycopg://", "postgresql://")
 
 
-def _load_sql(filename: str) -> sql.Composed:
-    raw_sql = (ROOT / "database" / filename).read_text(encoding="utf-8")
-    return sql.Composed([raw_sql])
+def _load_sql(filename: str) -> str:
+    return (ROOT / "database" / filename).read_text(encoding="utf-8")
 
 
 @pytest.fixture(scope="session")
@@ -37,7 +35,7 @@ def db(engine):
     assert URL is not None
     with psycopg.connect(_psycopg_dsn(URL), autocommit=True) as conn:
         conn.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
-        conn.execute(_load_sql("schema.sql"))
+        conn.execute(_load_sql("schema.sql"), prepare=False)
     return engine
 
 # @pytest.fixture()
@@ -52,7 +50,7 @@ def db(engine):
 def seeded(db):
     assert URL is not None
     with psycopg.connect(_psycopg_dsn(URL), autocommit=True) as conn:
-        conn.execute(_load_sql("sample_data.sql"))
+        conn.execute(_load_sql("sample_data.sql"), prepare=False)
     return db
 
 
