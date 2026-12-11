@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Wiremit Transfers | Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="eyebrow">Transfers service &middot; practical demo</p>
+    <h1>Send USD to saved recipients, with the fee shown up front.</h1>
+    <p class="lead">Create a transfer, see exactly what is debited, review the history and cancel anything still pending.
+       A 3% fee applies, with a USD 2.00 minimum, on amounts from USD 10 to USD 1,000.</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/ui/transfers/new">Create a transfer</a>
+      <a class="btn btn-ghost" href="/ui/transfers">View transfers</a>
+    </div>
+  </div>
+  <aside class="hero-card" aria-label="Fee example">
+    <p class="muted">Example: USD 100.00 transfer</p>
+    <dl class="kv">
+      <dt>Amount</dt><dd>USD 100.00</dd>
+      <dt>Fee (3%, min 2.00)</dt><dd>USD 3.00</dd>
+      <dt class="strong">Total debit</dt><dd class="strong">USD 103.00</dd>
+    </dl>
+    <p class="muted small">Illustration of the fee rule only.</p>
+  </aside>
+</section>
+<section class="grid-3">
+  <article class="card"><h3>Validated</h3><p>Every request is checked by the server: ownership of the recipient, amount range and precision.</p></article>
+  <article class="card"><h3>Auditable</h3><p>Status and timestamps change together through one lifecycle: PENDING, PAID, FAILED or CANCELLED.</p></article>
+  <article class="card"><h3>Open API</h3><p>The same service powers a REST API. <a href="/docs">Explore the Swagger docs</a>.</p></article>
+</section>
+{% endblock %}

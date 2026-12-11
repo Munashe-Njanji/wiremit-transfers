@@ -1,0 +1,8 @@
+{% if page.pages > 1 %}
+<nav class="pagination" aria-label="Pagination">
+  {% set qs = ('&status=' ~ current_status) if current_status else '' %}
+  {% if page.page > 1 %}<a class="btn btn-ghost btn-sm" href="?page={{ page.page - 1 }}{{ qs }}">Previous</a>{% endif %}
+  <span class="muted">Page {{ page.page }} of {{ page.pages }} ({{ page.total }} transfers)</span>
+  {% if page.page < page.pages %}<a class="btn btn-ghost btn-sm" href="?page={{ page.page + 1 }}{{ qs }}">Next</a>{% endif %}
+</nav>
+{% endif %}

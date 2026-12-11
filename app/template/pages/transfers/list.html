@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% from "macros/tables.html" import transfers_table %}
+{% from "macros/forms.html" import status_filter %}
+{% block title %}Transfers | Wiremit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Transfers</h1>
+  <a class="btn btn-primary" href="/ui/transfers/new">New transfer</a>
+</div>
+{{ status_filter(current_status, statuses, '/ui/transfers') }}
+{{ transfers_table(page.items) }}
+{% include "components/pagination.html" %}
+{% endblock %}

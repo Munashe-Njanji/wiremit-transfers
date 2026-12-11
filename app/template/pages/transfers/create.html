@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import field %}
+{% block title %}New transfer | Wiremit{% endblock %}
+{% block content %}
+<h1>New transfer</h1>
+<div class="two-col">
+<form class="card form" method="post" action="/ui/transfers" id="transfer-form" novalidate>
+  {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+  <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+  <div class="field">
+    <label for="customer_id">Customer</label>
+    <select id="customer_id" name="customer_id" required>
+      <option value="">Choose a customer</option>
+      {% for c in customers %}<option value="{{ c.id }}" {% if form.customer_id == c.id|string %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="recipient_id">Recipient</label>
+    <select id="recipient_id" name="recipient_id" required>
+      <option value="">Choose a recipient</option>
+      {% for r in recipients %}<option value="{{ r.id }}" data-customer="{{ r.customer_id }}" {% if form.recipient_id == r.id|string %}selected{% endif %}>{{ r.name }} ({{ r.account_reference }})</option>{% endfor %}
+    </select>
+    <small class="muted">Only recipients saved by the selected customer are accepted.</small>
+  </div>
+  {{ field('amount', 'Amount (USD)', form.amount, 'text', 'Between 10.00 and 1,000.00, up to 2 decimal places.', True, 'inputmode="decimal" autocomplete="off" placeholder="100.00"') }}
+  <button class="btn btn-primary" type="submit" data-loading-text="Creating...">Create transfer</button>
+</form>
+<aside class="card" aria-live="polite">
+  <h3>Fee preview</h3>
+  <dl class="kv" id="fee-preview">
+    <dt>Amount</dt><dd data-preview="amount">-</dd>
+    <dt>Fee</dt><dd data-preview="fee">-</dd>
+    <dt class="strong">Total debit</dt><dd class="strong" data-preview="total">-</dd>
+  </dl>
+  <p class="muted small" id="preview-msg">Preview only. The server calculates the final fee.</p>
+</aside>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='js/transfers.js') }}"></script>{% endblock %}

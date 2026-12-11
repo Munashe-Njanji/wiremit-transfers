@@ -1,0 +1,19 @@
+{% macro field(id, label, value='', type='text', hint='', required=True, extra='') %}
+<div class="field">
+  <label for="{{ id }}">{{ label }}</label>
+  <input id="{{ id }}" name="{{ id }}" type="{{ type }}" value="{{ value }}" {% if required %}required{% endif %} {{ extra|safe }}
+         {% if hint %}aria-describedby="{{ id }}-hint"{% endif %}>
+  {% if hint %}<small id="{{ id }}-hint" class="muted">{{ hint }}</small>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro status_filter(current, statuses, action) %}
+<form class="filter" method="get" action="{{ action }}">
+  <label for="status">Status</label>
+  <select id="status" name="status" data-autosubmit>
+    <option value="">All</option>
+    {% for s in statuses %}<option value="{{ s }}" {% if s == current %}selected{% endif %}>{{ s }}</option>{% endfor %}
+  </select>
+  <noscript><button class="btn btn-ghost btn-sm" type="submit">Filter</button></noscript>
+</form>
+{% endmacro %}

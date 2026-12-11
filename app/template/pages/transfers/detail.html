@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set t = view.transfer %}
+{% block title %}Transfer #{{ t.id }} | Wiremit{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Transfer #{{ t.id }} {% with status = t.status.value %}{% include "components/status_badge.html" %}{% endwith %}</h1>
+  <a class="btn btn-ghost" href="/ui/transfers">Back to transfers</a>
+</div>
+<section class="card">
+  <dl class="kv wide">
+    <dt>Customer</dt><dd><a href="/ui/customers/{{ t.customer_id }}">{{ view.customer_name }}</a></dd>
+    <dt>Recipient</dt><dd>{{ view.recipient_name }}</dd>
+    <dt>Amount</dt><dd>USD {{ t.amount.amount|money }}</dd>
+    <dt>Fee</dt><dd>USD {{ t.fee.amount|money }}</dd>
+    <dt class="strong">Total debit</dt><dd class="strong">USD {{ t.total.amount|money }}</dd>
+    <dt>Created</dt><dd>{{ t.created_at|dt }}</dd>
+    <dt>Last updated</dt><dd>{{ t.updated_at|dt }}</dd>
+    {% if t.cancelled_at %}<dt>Cancelled</dt><dd>{{ t.cancelled_at|dt }}</dd>{% endif %}
+  </dl>
+  {% if t.status.value == 'PENDING' %}
+  <form method="post" action="/ui/transfers/{{ t.id }}/cancel" data-confirm="Cancel this transfer?">
+    <button class="btn btn-danger" type="submit" data-loading-text="Cancelling...">Cancel transfer</button>
+  </form>
+  {% else %}
+  <p class="muted">This transfer is {{ t.status.value }} and can no longer be cancelled.</p>
+  {% endif %}
+</section>
+{% endblock %}

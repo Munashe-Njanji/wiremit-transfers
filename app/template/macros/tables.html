@@ -1,0 +1,30 @@
+{% macro transfers_table(views, show_customer=True) %}
+{% if views %}
+<div class="table-wrap">
+<table class="table">
+  <thead><tr>
+    <th>ID</th>{% if show_customer %}<th>Customer</th>{% endif %}<th>Recipient</th>
+    <th class="num">Amount (USD)</th><th class="num">Fee</th><th class="num">Total debit</th><th>Status</th><th>Created</th><th></th>
+  </tr></thead>
+  <tbody>
+  {% for v in views %}{% set t = v.transfer %}
+    <tr>
+      <td>#{{ t.id }}</td>
+      {% if show_customer %}<td><a href="/ui/customers/{{ t.customer_id }}">{{ v.customer_name }}</a></td>{% endif %}
+      <td>{{ v.recipient_name }}</td>
+      <td class="num">{{ t.amount.amount|money }}</td>
+      <td class="num">{{ t.fee.amount|money }}</td>
+      <td class="num">{{ t.total.amount|money }}</td>
+      <td>{% with status = t.status.value %}{% include "components/status_badge.html" %}{% endwith %}</td>
+      <td>{{ t.created_at|dt }}</td>
+      <td><a class="btn btn-ghost btn-sm" href="/ui/transfers/{{ t.id }}">View</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="empty"><p><strong>No transfers found.</strong></p><p class="muted">Try a different filter or create a new transfer.</p>
+<a class="btn btn-primary" href="/ui/transfers/new">New transfer</a></div>
+{% endif %}
+{% endmacro %}

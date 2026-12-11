@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "macros/tables.html" import transfers_table %}
+{% block title %}Dashboard | Wiremit Transfers{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="muted">Live figures from the database. Seeded rows are demonstration data.</p>
+{% set s = summary %}
+<section class="stats">
+  <div class="stat"><span class="muted">All transfers</span><strong>{{ s.total_count }}</strong></div>
+  <div class="stat"><span class="muted">Pending</span><strong>{{ s.by_status.PENDING.count }}</strong></div>
+  <div class="stat"><span class="muted">Paid</span><strong>{{ s.by_status.PAID.count }}</strong></div>
+  <div class="stat"><span class="muted">Failed</span><strong>{{ s.by_status.FAILED.count }}</strong></div>
+  <div class="stat"><span class="muted">Cancelled</span><strong>{{ s.by_status.CANCELLED.count }}</strong></div>
+  <div class="stat"><span class="muted">Total amount (USD)</span><strong>{{ s.total_amount|money }}</strong></div>
+  <div class="stat"><span class="muted">Total fees (USD)</span><strong>{{ s.total_fees|money }}</strong></div>
+</section>
+<h2>Recent transfers</h2>
+{{ transfers_table(recent) }}
+{% endblock %}

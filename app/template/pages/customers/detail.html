@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros/tables.html" import transfers_table %}
+{% from "macros/forms.html" import status_filter %}
+{% block title %}{{ customer.name }} | Wiremit{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ customer.name }}</h1><a class="btn btn-primary" href="/ui/transfers/new">New transfer</a></div>
+<p class="muted">Customer #{{ customer.id }} &middot; {{ customer.email }}</p>
+<h2>Transfer history</h2>
+{{ status_filter(current_status, statuses, '/ui/customers/' ~ customer.id) }}
+{{ transfers_table(views, show_customer=False) }}
+{% endblock %}
