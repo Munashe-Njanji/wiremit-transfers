@@ -43,4 +43,12 @@ class FeePreview(BaseModel):
 
 
 class ErrorResponse(BaseModel):
+    """Consistent error envelope returned by all API error responses.
+
+    ``detail`` is a human-readable message safe to show in a client UI.
+    ``request_id`` echoes the ``X-Request-ID`` header so callers can
+    correlate log entries with specific requests.
+    """
+
     detail: str
+    request_id: str | None = Field(default=None, serialization_alias="requestId")

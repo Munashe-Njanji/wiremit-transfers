@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.errors import register_exception_handlers
+from app.api.middleware import RequestIDMiddleware
 from app.api.routes import customers, health, transfers
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.services.transfer_service import TransferService
@@ -204,6 +205,7 @@ def create_app(uow_factory: Callable[[], UnitOfWork] | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
     register_exception_handlers(app)
+    app.add_middleware(RequestIDMiddleware)
 
     # REST API: paths exactly as in the brief, plus the same routes under /api.
     for router in (health.router, transfers.router, customers.router):
