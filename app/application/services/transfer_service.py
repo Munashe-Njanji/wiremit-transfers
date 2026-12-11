@@ -4,6 +4,7 @@ so business rules live in exactly one place."""
 from collections.abc import Callable
 from dataclasses import dataclass
 
+from app.api.pagination import PaginationParams
 from app.application.errors import InvalidTransferError, NotFoundError
 from app.application.interfaces.unit_of_work import UnitOfWork
 from app.application.use_cases.cancel_transfer import cancel_transfer
@@ -16,6 +17,7 @@ from app.domain.entities.transfer import Transfer
 from app.domain.enums.transfer_status import TransferStatus
 from app.domain.errors import DomainError
 from app.domain.policies.fee_policy import DEFAULT_POLICY, FeePolicy
+from app.domain.repositories.transfer_repository import TransferFilter
 from app.domain.value_objects.money import Money
 
 
@@ -109,6 +111,16 @@ class TransferService:
                 status, limit=page_size, offset=(page - 1) * page_size
             )
             return Page(self._views(uow, rows), page, page_size, total)
+
+    def list_transfers_filtered(
+        self, tf: TransferFilter, pagination: PaginationParams
+    ) -> Page:
+        """API endpoint: rich filtering with offset/limit pagination."""
+        with self._uow_factory() as uow:
+            total = uow.transfers.count_filtered(tf)
+            rows = uow.transfers.filtered(tf, limit=pagination.limit, offset=pagination.offset)
+            # Page number is not meaningful here — use 1 as a placeholder.
+            return Page(self._views(uow, rows), page=1, page_size=pagination.limit, total=total)
 
     def customer_history(self, customer_id: int, status: TransferStatus | None = None):
         with self._uow_factory() as uow:

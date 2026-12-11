@@ -9,7 +9,10 @@ from app.domain.enums.transfer_status import TransferStatus
 from app.domain.errors import DuplicateIdempotencyKeyError
 from app.domain.repositories.customer_repository import CustomerRepository
 from app.domain.repositories.recipient_repository import RecipientRepository
-from app.domain.repositories.transfer_repository import TransferRepository
+from app.domain.repositories.transfer_repository import (
+    TransferFilter,
+    TransferRepository,
+)
 
 
 class Store:
@@ -63,8 +66,28 @@ class FakeTransferRepo(TransferRepository):
         rows = [t for t in self.s.transfers.values() if not status or t.status == status]
         return [deepcopy(t) for t in self._sorted(rows)][offset:offset + limit]
 
+    def filtered(self, f: TransferFilter, limit=20, offset=0):
+        rows = list(self.s.transfers.values())
+        if f.status is not None:
+            rows = [t for t in rows if t.status == f.status]
+        if f.recipient_id is not None:
+            rows = [t for t in rows if t.recipient_id == f.recipient_id]
+        if f.created_after is not None:
+            rows = [t for t in rows if t.created_at.date() >= f.created_after]
+        if f.created_before is not None:
+            rows = [t for t in rows if t.created_at.date() < f.created_before]
+        if f.min_amount is not None:
+            rows = [t for t in rows if t.amount.amount >= f.min_amount]
+        if f.max_amount is not None:
+            rows = [t for t in rows if t.amount.amount <= f.max_amount]
+        rows = self._sorted(rows)
+        return [deepcopy(t) for t in rows][offset:offset + limit]
+
     def count(self, status=None):
         return len([t for t in self.s.transfers.values() if not status or t.status == status])
+
+    def count_filtered(self, f: TransferFilter) -> int:
+        return len(self.filtered(f, limit=10_000, offset=0))
 
     def list_pending_older_than(self, age):
         cutoff = datetime.now(timezone.utc) - age
